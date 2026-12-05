@@ -21,54 +21,58 @@
     {
       id: 'neon',
       name: 'Neon Tetra',
-      desc: 'Berenang bergerombol, garis biru elektrik',
+      desc: 'Schooling biru elektrik dan ekor merah',
       len: 21,
       tall: 6.4,
       speed: 0.92,
       zone: [44, 142],
       tailLen: 6.5,
+      schoolOffset: 0,
       base: '#bdcfd6',
       belly: '#eef4f7',
       fin: 'rgba(210, 236, 245, 0.52)',
     },
     {
-      id: 'koi',
-      name: 'Koi Kohaku',
-      desc: 'Putih gading corak merah oranye',
-      len: 40,
-      tall: 13,
-      speed: 0.85,
-      zone: [46, 162],
-      tailLen: 13.5,
-      base: '#f6f1e6',
-      belly: '#e7dfd0',
-      fin: 'rgba(248, 240, 228, 0.7)',
+      id: 'rummynose',
+      name: 'Rummy Nose Tetra',
+      desc: 'Schooling kepala merah dan ekor belang',
+      len: 23,
+      tall: 6.2,
+      speed: 1.0,
+      zone: [52, 152],
+      tailLen: 7.2,
+      schoolOffset: 1.8,
+      base: '#cfd8dc',
+      belly: '#f1f5f7',
+      fin: 'rgba(224, 236, 242, 0.62)',
     },
     {
-      id: 'clown',
-      name: 'Clownfish',
-      desc: 'Oranye terang garis putih hitam',
-      len: 29,
-      tall: 11,
-      speed: 0.82,
-      zone: [50, 170],
-      tailLen: 9,
-      base: '#ef6b1e',
-      belly: '#f79042',
-      fin: 'rgba(242, 118, 38, 0.82)',
+      id: 'ember',
+      name: 'Ember Tetra',
+      desc: 'Ikan mini tembaga oranye bergerombol',
+      len: 17.5,
+      tall: 5.8,
+      speed: 0.86,
+      zone: [58, 158],
+      tailLen: 5.5,
+      schoolOffset: 3.4,
+      base: '#e3641e',
+      belly: '#f49a4c',
+      fin: 'rgba(242, 134, 62, 0.62)',
     },
     {
-      id: 'betta',
-      name: 'Cupang Halfmoon',
-      desc: 'Sirip lebar merah tua keunguan',
-      len: 32,
-      tall: 9.8,
-      speed: 0.62,
-      zone: [42, 152],
-      tailLen: 22,
-      base: '#8c1d3b',
-      belly: '#521635',
-      fin: 'rgba(202, 46, 86, 0.72)',
+      id: 'rasbora',
+      name: 'Rasbora Harlequin',
+      desc: 'Tembaga mawar corak segitiga hitam',
+      len: 22,
+      tall: 7.2,
+      speed: 0.88,
+      zone: [42, 148],
+      tailLen: 6.8,
+      schoolOffset: 4.8,
+      base: '#df7d56',
+      belly: '#f5ccb8',
+      fin: 'rgba(240, 146, 102, 0.62)',
     },
     {
       id: 'angel',
@@ -85,18 +89,20 @@
     },
     {
       id: 'cory',
-      name: 'Corydoras',
-      desc: 'Ikan dasar perunggu berbintik',
+      name: 'Corydoras Panda',
+      desc: 'Ikan dasar pembersih berpola panda',
       len: 25,
-      tall: 8.6,
+      tall: 8.8,
       speed: 0.68,
       zone: [176, 202],
       tailLen: 8,
-      base: '#9c8162',
-      belly: '#cfbda2',
-      fin: 'rgba(172, 146, 116, 0.66)',
+      base: '#e4d4b7',
+      belly: '#f3ebd8',
+      fin: 'rgba(210, 194, 166, 0.72)',
     },
   ];
+
+  const SCHOOLING_IDS = new Set(['neon', 'rummynose', 'ember', 'rasbora']);
 
   const SPECIES_MAP = Object.fromEntries(SPECIES.map((s) => [s.id, s]));
 
@@ -114,30 +120,25 @@
     // Translucent caudal fin with delicate rays
     ctx.fillStyle = spec.fin;
     ctx.beginPath();
-    if (spec.id === 'betta') {
-      ctx.moveTo(-half + 4, midBend * 0.4);
-      ctx.bezierCurveTo(-half - 8, -H * 1.7, -half - spec.tailLen, -H * 1.35 + wag, -half - spec.tailLen, wag);
-      ctx.bezierCurveTo(-half - spec.tailLen, H * 1.35 + wag, -half - 8, H * 1.7, -half + 4, midBend * 0.4);
-    } else if (spec.id === 'clown') {
-      ctx.moveTo(-half + 3, midBend * 0.4);
-      ctx.quadraticCurveTo(-half - spec.tailLen, -H * 0.78 + wag, -half - spec.tailLen, wag);
-      ctx.quadraticCurveTo(-half - spec.tailLen, H * 0.78 + wag, -half + 3, midBend * 0.4);
-    } else {
-      ctx.moveTo(-half + 2.5, midBend * 0.4);
-      ctx.lineTo(-half - spec.tailLen, -H * 0.88 + wag);
-      ctx.quadraticCurveTo(-half - spec.tailLen * 0.38, wag * 0.45, -half - spec.tailLen, H * 0.88 + wag);
-      ctx.closePath();
-    }
+    ctx.moveTo(-half + 2.5, midBend * 0.4);
+    ctx.lineTo(-half - spec.tailLen, -H * 0.88 + wag);
+    ctx.quadraticCurveTo(-half - spec.tailLen * 0.38, wag * 0.45, -half - spec.tailLen, H * 0.88 + wag);
+    ctx.closePath();
     ctx.fill();
 
-    if (spec.id === 'clown') {
-      ctx.strokeStyle = '#1b1612';
-      ctx.lineWidth = 1;
-      ctx.stroke();
+    if (spec.id === 'rummynose') {
+      // Crisp black-and-white checkered/striped caudal tail of Rummy Nose Tetra
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = '#181c20';
+      ctx.fillRect(-half - spec.tailLen - 1, -H * 0.85 + wag * 0.5, spec.tailLen + 2, 1.8);
+      ctx.fillRect(-half - spec.tailLen - 1, wag * 0.4 - 0.8, spec.tailLen + 2, 1.7);
+      ctx.fillRect(-half - spec.tailLen - 1, H * 0.55 + wag * 0.5, spec.tailLen + 2, 1.8);
+      ctx.restore();
     }
 
     // Dorsal & anal fins
-    ctx.fillStyle = spec.fin;
+    ctx.fillStyle = spec.id === 'cory' ? (lampOn ? '#23201e' : '#12100f') : spec.fin;
     ctx.beginPath();
     if (spec.id === 'angel') {
       ctx.moveTo(2, -H * 0.46);
@@ -146,13 +147,6 @@
       ctx.moveTo(0, H * 0.46);
       ctx.quadraticCurveTo(-8, H * 1.4, -17, H * 1.58 + wag * 0.4);
       ctx.quadraticCurveTo(-10, H * 0.55, -half + 5, H * 0.18);
-    } else if (spec.id === 'betta') {
-      ctx.moveTo(3, -H * 0.48);
-      ctx.quadraticCurveTo(-10, -H * 1.48, -half - 4, -H * 0.95 + wag * 0.5);
-      ctx.lineTo(-half + 3, -H * 0.2);
-      ctx.moveTo(4, H * 0.45);
-      ctx.quadraticCurveTo(-8, H * 1.52, -half - 3, H * 1.08 + wag * 0.5);
-      ctx.lineTo(-half + 3, H * 0.2);
     } else {
       ctx.moveTo(3.5, -H * 0.46);
       ctx.quadraticCurveTo(-4, -H * 1.08, -10, -H * 0.44 + wag * 0.2);
@@ -187,20 +181,7 @@
     ctx.save();
     ctx.clip(bodyPath);
 
-    if (spec.id === 'koi') {
-      ctx.fillStyle = lampOn ? '#d93b1c' : '#802618';
-      ctx.beginPath();
-      ctx.ellipse(half * 0.28, -H * 0.22, 7.6, 4.8, -0.2, 0, Math.PI * 2);
-      ctx.ellipse(-half * 0.26, -H * 0.1, 6.4, 4.2, 0.25, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (spec.id === 'clown') {
-      for (const bx of [half * 0.34, -1, -half * 0.6]) {
-        ctx.fillStyle = '#181410';
-        ctx.fillRect(bx - 3.2, -H, 6.4, H * 2);
-        ctx.fillStyle = lampOn ? '#faf8f2' : '#aeb8bd';
-        ctx.fillRect(bx - 1.9, -H, 3.8, H * 2);
-      }
-    } else if (spec.id === 'neon') {
+    if (spec.id === 'neon') {
       // Crimson posterior band + iridescent neon-cyan lateral stripe
       ctx.fillStyle = lampOn ? '#e62234' : '#8c1b28';
       ctx.beginPath();
@@ -223,24 +204,35 @@
       ctx.quadraticCurveTo(0, -0.4, half * 0.72, 0.5);
       ctx.closePath();
       ctx.fill();
+    } else if (spec.id === 'rummynose') {
+      ctx.fillStyle = lampOn ? '#e3262e' : '#7a1c20';
+      ctx.beginPath();
+      ctx.ellipse(half * 0.68, 0, half * 0.44, H * 0.65, 0, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (spec.id === 'ember') {
+      ctx.fillStyle = lampOn ? 'rgba(255, 198, 120, 0.42)' : 'rgba(180, 120, 75, 0.25)';
+      ctx.fillRect(-half * 0.45, -1, L * 0.52, 2);
+    } else if (spec.id === 'rasbora') {
+      // Iconic black triangular wedge of Harlequin Rasbora
+      ctx.fillStyle = '#1b1d21';
+      ctx.beginPath();
+      ctx.moveTo(0.5, -H * 0.58);
+      ctx.lineTo(-half + 1, 0);
+      ctx.lineTo(-1, H * 0.46);
+      ctx.closePath();
+      ctx.fill();
     } else if (spec.id === 'angel') {
       ctx.fillStyle = 'rgba(22, 28, 32, 0.78)';
       ctx.fillRect(half * 0.32, -H, 2.2, H * 2);
       ctx.fillRect(-2, -H, 2.7, H * 2);
       ctx.fillRect(-half * 0.55, -H, 2, H * 2);
-    } else if (spec.id === 'betta') {
-      const irid = ctx.createLinearGradient(-half, 0, half, 0);
-      irid.addColorStop(0, 'rgba(66, 136, 224, 0.42)');
-      irid.addColorStop(1, 'rgba(140, 29, 59, 0)');
-      ctx.fillStyle = irid;
-      ctx.fillRect(-half, -H, L, H * 2);
     } else if (spec.id === 'cory') {
-      ctx.fillStyle = 'rgba(44, 34, 24, 0.55)';
-      for (let sx = -half * 0.6; sx < half * 0.5; sx += 5) {
-        ctx.beginPath();
-        ctx.arc(sx, Math.sin(sx) * H * 0.18, 1.1, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Panda Corydoras eye band + peduncle spot
+      ctx.fillStyle = '#1e1c1a';
+      ctx.fillRect(half * 0.35, -H, 3.6, H * 2);
+      ctx.beginPath();
+      ctx.arc(-half * 0.65, 0, 2.6, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     // Natural dorsal olive/silver countershading sheen
@@ -265,7 +257,7 @@
     ctx.closePath();
     ctx.fill();
 
-    if (spec.id === 'koi' || spec.id === 'cory') {
+    if (spec.id === 'cory') {
       ctx.strokeStyle = lampOn ? spec.base : '#6c767a';
       ctx.lineWidth = 0.95;
       ctx.beginPath();
@@ -668,12 +660,14 @@
   function makeFishInstance(speciesId, index = 0) {
     const spec = SPECIES_MAP[speciesId] || SPECIES[0];
     const [minY, maxY] = spec.zone;
-    if (speciesId === 'neon') {
+    if (SCHOOLING_IDS.has(speciesId)) {
+      const seedX = 195 + ((spec.schoolOffset || 0) * 18) % 90;
+      const seedY = (minY + maxY) * 0.5;
       return {
         speciesId: spec.id,
         spec,
-        x: 215 + ((index % 5) - 2) * 15 + (Math.random() - 0.5) * 8,
-        y: 84 + ((index % 3) - 1) * 11 + (Math.random() - 0.5) * 6,
+        x: seedX + ((index % 5) - 2) * 14 + (Math.random() - 0.5) * 8,
+        y: seedY + ((index % 3) - 1) * 10 + (Math.random() - 0.5) * 6,
         vx: spec.speed,
         vy: (Math.random() - 0.5) * 0.2,
         dir: 1,
@@ -780,10 +774,13 @@
     function step() {
       tick += 1;
 
-      const neons = fishes.filter((f) => f.speciesId === 'neon');
-      // Smooth figure-8 cruising waypoint so the Neon Tetra school glides naturally across the open scape
-      const leaderX = 235 + Math.sin(tick * 0.0085) * 135;
-      const leaderY = 86 + Math.sin(tick * 0.017) * 26;
+      const schoolGroups = {};
+      for (const f of fishes) {
+        if (SCHOOLING_IDS.has(f.speciesId)) {
+          if (!schoolGroups[f.speciesId]) schoolGroups[f.speciesId] = [];
+          schoolGroups[f.speciesId].push(f);
+        }
+      }
 
       for (const f of fishes) {
         const { spec } = f;
@@ -813,12 +810,19 @@
             if (idx !== -1) pellets.splice(idx, 1);
             if (onFeed) onFeed();
           }
-        } else if (f.speciesId === 'neon') {
+        } else if (SCHOOLING_IDS.has(f.speciesId)) {
+          const mates = schoolGroups[f.speciesId] || [f];
+          const off = spec.schoolOffset || 0;
+          const [minY, maxY] = spec.zone;
+          const midY = (minY + maxY) * 0.5;
+          const leaderX = 235 + Math.sin(tick * 0.0085 + off) * 135;
+          const leaderY = midY + Math.sin(tick * 0.017 + off * 1.4) * 24;
+
           let sepX = 0;
           let sepY = 0;
           let avgVx = 0;
           let avgVy = 0;
-          for (const other of neons) {
+          for (const other of mates) {
             avgVx += other.vx;
             avgVy += other.vy;
             if (other !== f) {
@@ -831,10 +835,8 @@
               }
             }
           }
-          if (neons.length > 0) {
-            avgVx /= neons.length;
-            avgVy /= neons.length;
-          }
+          avgVx /= mates.length;
+          avgVy /= mates.length;
 
           let goalX = leaderX;
           let goalY = leaderY;

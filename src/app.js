@@ -18,9 +18,9 @@
 
   const DEFAULT_ROSTER = {
     neon: 6,
-    koi: 0,
-    clown: 0,
-    betta: 0,
+    rummynose: 0,
+    ember: 3,
+    rasbora: 0,
     angel: 0,
     cory: 2,
   };
@@ -36,8 +36,11 @@
       theme: 'night',
       motionPaused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
       tankLampOn: true,
-      aquascapeV3: true,
-      motto: 'Pelan, tapi jalan terus.',
+      aquascapeV4: true,
+      mottoMode: 'stoic',
+      mottoDate: '',
+      motto: '',
+      mottoAuthor: '',
       todos: [],
       notes: [],
       localEvents: [],
@@ -61,9 +64,16 @@
         stats: { ...fallback.stats, ...(parsed.stats || {}) },
       };
       merged.notes = (merged.notes || []).slice(0, MAX_NOTES);
-      if (!parsed.aquascapeV3) {
+      if (!parsed.aquascapeV4) {
         merged.fishRoster = { ...DEFAULT_ROSTER };
-        merged.aquascapeV3 = true;
+        merged.aquascapeV4 = true;
+      }
+      if (!parsed.mottoMode && parsed.motto && parsed.motto !== 'Pelan, tapi jalan terus.') {
+        merged.mottoMode = 'manual';
+      } else if (!parsed.mottoMode) {
+        merged.mottoMode = 'stoic';
+        merged.motto = '';
+        merged.mottoDate = '';
       }
       if (merged.statsDate !== fallback.statsDate) {
         merged.statsDate = fallback.statsDate;
@@ -111,6 +121,7 @@
   let modalTrigger = null;
   let modalSubmit = null;
   let modalDelete = null;
+  let modalStoic = null;
 
   function openModal(id, trigger) {
     modalTrigger = trigger || document.activeElement;
@@ -129,15 +140,17 @@
     modalTrigger = null;
   }
 
-  function openInputModal({ title, label, value = '', showTime = false, trigger, onSubmit, onDelete }) {
+  function openInputModal({ title, label, value = '', showTime = false, trigger, onSubmit, onDelete, onStoic }) {
     $('input-modal-title').textContent = title;
     $('modal-text-label').textContent = label;
     $('modal-text-field').value = value;
     $('modal-time-field').value = '';
     $('input-time-row').hidden = !showTime;
     $('btn-modal-delete').hidden = !onDelete;
+    $('btn-modal-stoic').hidden = !onStoic;
     modalSubmit = onSubmit;
     modalDelete = onDelete || null;
+    modalStoic = onStoic || null;
     openModal('modal-input', trigger);
     $('modal-text-field').focus();
   }
@@ -153,6 +166,11 @@
   $('btn-modal-delete').addEventListener('click', () => {
     if (modalDelete) modalDelete();
     closeModal('modal-input');
+  });
+
+  $('btn-modal-stoic').addEventListener('click', () => {
+    closeModal('modal-input');
+    if (modalStoic) modalStoic();
   });
 
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
@@ -307,14 +325,96 @@
   });
 
   const mottoBtn = $('motto-text');
-  const renderMotto = () => { mottoBtn.textContent = state.motto; };
+  let mottoStatus = '';
+
+  function renderMotto() {
+    mottoBtn.textContent = '';
+    if (mottoStatus) {
+      mottoBtn.textContent = mottoStatus;
+      return;
+    }
+    if (!state.motto) {
+      mottoBtn.textContent = 'Klik untuk muat quote Stoic atau tulis prinsip.';
+      return;
+    }
+    mottoBtn.append(document.createTextNode(state.motto));
+    if (state.mottoAuthor) {
+      const span = document.createElement('span');
+      span.className = 'motto-author';
+      span.textContent = `- ${state.mottoAuthor}`;
+      mottoBtn.appendChild(span);
+    }
+  }
+
+  async function fetchStoicQuote(force = false) {
+    if (!force && (state.mottoMode !== 'stoic' || (state.mottoDate === todayKey() && state.motto))) {
+      renderMotto();
+      return;
+    }
+    if (!state.motto || force) {
+      mottoStatus = 'Memuat quote Stoic...';
+      renderMotto();
+    }
+
+    try {
+      let best = null;
+      for (let i = 0; i < 3; i += 1) {
+        const resp = await fetch('https://www.stoic-quotes.com/api/quote', { cache: 'no-store' });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const data = await resp.json();
+        const text = String(data?.text || '').trim();
+        const author = String(data?.author || '').trim();
+        if (!text) continue;
+        if (!best || text.length < best.text.length) best = { text, author };
+        if (text.length <= 120) break;
+      }
+      if (!best) throw new Error('Quote kosong.');
+      state.mottoMode = 'stoic';
+      state.mottoDate = todayKey();
+      state.motto = best.text;
+      state.mottoAuthor = best.author;
+      mottoStatus = '';
+      save();
+      renderMotto();
+    } catch {
+      try {
+        const alt = await fetch('https://dummyjson.com/quotes/random', { cache: 'no-store' });
+        if (!alt.ok) throw new Error(`HTTP ${alt.status}`);
+        const data = await alt.json();
+        const text = String(data?.quote || '').trim();
+        const author = String(data?.author || '').trim();
+        if (!text) throw new Error('Quote kosong.');
+        state.mottoMode = 'stoic';
+        state.mottoDate = todayKey();
+        state.motto = text;
+        state.mottoAuthor = author;
+        mottoStatus = '';
+        save();
+        renderMotto();
+      } catch {
+        mottoStatus = state.motto ? '' : 'Offline: klik untuk muat ulang atau tulis manual.';
+        renderMotto();
+      }
+    }
+  }
+
   mottoBtn.addEventListener('click', () => {
     openInputModal({
-      title: 'Ubah prinsip',
-      label: 'Prinsip hari ini',
+      title: 'Prinsip hari ini',
+      label: 'Tulis manual atau ambil quote Stoic baru',
       value: state.motto,
       trigger: mottoBtn,
-      onSubmit(val) { state.motto = val; save(); renderMotto(); },
+      onSubmit(val) {
+        state.mottoMode = 'manual';
+        state.motto = val;
+        state.mottoAuthor = '';
+        mottoStatus = '';
+        save();
+        renderMotto();
+      },
+      onStoic() {
+        fetchStoicQuote(true);
+      },
     });
   });
 
@@ -891,6 +991,7 @@
   renderTodos();
   renderNotes();
   renderMotto();
+  fetchStoicQuote(false);
   renderStats();
   renderCalendar();
   renderAgenda();
