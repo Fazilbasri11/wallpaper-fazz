@@ -458,16 +458,17 @@
 
     function render() {
       const water = ctx.createLinearGradient(0, 0, 0, SAND_Y);
-      water.addColorStop(0, '#184e63');
-      water.addColorStop(0.55, '#103748');
-      water.addColorStop(1, '#09222e');
+      water.addColorStop(0, '#1a5363');
+      water.addColorStop(0.55, '#123b4a');
+      water.addColorStop(1, '#0b242e');
       ctx.fillStyle = water;
       ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-      // Soft top hood light shafts
+      // Soft warm 6500K top hood light shafts
       ctx.save();
       const ray = ctx.createLinearGradient(0, 10, 0, SAND_Y);
-      ray.addColorStop(0, 'rgba(170, 232, 242, 0.13)');
+      ray.addColorStop(0, 'rgba(255, 232, 186, 0.16)');
+      ray.addColorStop(0.45, 'rgba(170, 232, 230, 0.08)');
       ray.addColorStop(1, 'rgba(170, 232, 242, 0)');
       ctx.fillStyle = ray;
       for (const rx of [78, 210, 340]) {
@@ -526,9 +527,9 @@
 
       // River sand bed
       const sand = ctx.createLinearGradient(0, SAND_Y - 4, 0, HEIGHT);
-      sand.addColorStop(0, '#8a7558');
-      sand.addColorStop(0.35, '#6e5c44');
-      sand.addColorStop(1, '#4a3d2d');
+      sand.addColorStop(0, '#9c825c');
+      sand.addColorStop(0.35, '#7a6447');
+      sand.addColorStop(1, '#544330');
       ctx.fillStyle = sand;
       ctx.beginPath();
       ctx.moveTo(0, SAND_Y);

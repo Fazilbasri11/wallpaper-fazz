@@ -137,14 +137,16 @@
 
       const sky = ctx.createLinearGradient(0, 0, 0, H);
       if (overcast) {
-        sky.addColorStop(0, isDay ? '#4b5d6b' : '#18222b');
-        sky.addColorStop(1, isDay ? '#768896' : '#283642');
+        sky.addColorStop(0, isDay ? '#566775' : '#1b232b');
+        sky.addColorStop(1, isDay ? '#88969e' : '#313a42');
       } else if (isDay) {
-        sky.addColorStop(0, '#3a84b8');
-        sky.addColorStop(1, '#9ad0ec');
+        sky.addColorStop(0, '#4a8ab8');
+        sky.addColorStop(0.75, '#a8d3e8');
+        sky.addColorStop(1, '#f2d8ae');
       } else {
-        sky.addColorStop(0, '#0d1826');
-        sky.addColorStop(1, '#1f354d');
+        sky.addColorStop(0, '#101a29');
+        sky.addColorStop(0.75, '#1e3045');
+        sky.addColorStop(1, '#3b323d');
       }
       ctx.fillStyle = sky;
       ctx.fillRect(0, 0, W, H);
@@ -166,14 +168,18 @@
           ctx.arc(154, 32, 13, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.fillStyle = '#e8eef5';
+          ctx.fillStyle = 'rgba(255, 228, 175, 0.14)';
+          ctx.beginPath();
+          ctx.arc(154, 30, 19, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#f5e7c8';
           for (const [sx, sy] of stars) {
             ctx.fillRect(sx, sy, 1.6, 1.6);
           }
           ctx.beginPath();
           ctx.arc(154, 30, 11, 0, Math.PI * 2);
           ctx.fill();
-          ctx.fillStyle = '#122133';
+          ctx.fillStyle = '#182638';
           ctx.beginPath();
           ctx.arc(159, 27, 9.5, 0, Math.PI * 2);
           ctx.fill();

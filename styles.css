@@ -5,56 +5,60 @@
 }
 
 :root[data-theme="night"] {
-  --wall: #22261f;
-  --hole: #12140f;
-  --card: #2b302a;
-  --inset: #20241f;
-  --line: #454d44;
-  --shadow: #0c0e0b;
-  --text: #ece7d9;
-  --muted: #a9b2a6;
-  --accent: #d9792b;
-  --accent-ink: #15130f;
-  --accent-text: #eb9548;
-  --rope: #b08d5c;
-  --rope-dark: #6e5634;
-  --nail: #9aa39c;
-  --nail-dark: #4b524d;
-  --wood: #7a5331;
-  --wood-dark: #4e331c;
-  --kraft: #cdb88a;
-  --slate: #9fb0bd;
-  --olive: #a9b98f;
-  --paper-ink: #1a1c18;
-  --lcd-bg: #111712;
-  --lcd-text: #8fdc8f;
-  --danger: #e57a70;
+  --wall: #1d1714;
+  --hole: #110d0b;
+  --lamp-wash: rgba(245, 168, 86, 0.14);
+  --vignette: rgba(8, 5, 4, 0.42);
+  --card: #28211c;
+  --inset: #1e1814;
+  --line: #4d3f35;
+  --shadow: #0d0907;
+  --text: #f2e8d6;
+  --muted: #bfb19e;
+  --accent: #e08a3c;
+  --accent-ink: #1a120b;
+  --accent-text: #f0a456;
+  --rope: #b8915f;
+  --rope-dark: #755834;
+  --nail: #a6998a;
+  --nail-dark: #4f453b;
+  --wood: #8c5c34;
+  --wood-dark: #57361d;
+  --kraft: #dec896;
+  --slate: #b5c3cc;
+  --olive: #b8c79d;
+  --paper-ink: #201a14;
+  --lcd-bg: #131812;
+  --lcd-text: #9ae28e;
+  --danger: #eb8478;
 }
 
 :root[data-theme="day"] {
-  --wall: #b48a45;
-  --hole: #7d5d27;
-  --card: #f1ebdd;
-  --inset: #e2d9c6;
-  --line: #2d302b;
-  --shadow: #3b2f1d;
-  --text: #1c1e1a;
-  --muted: #4d554b;
-  --accent: #a84412;
-  --accent-ink: #fff8ee;
-  --accent-text: #973c0f;
-  --rope: #5a4127;
-  --rope-dark: #2f2213;
-  --nail: #c4cbc5;
-  --nail-dark: #5c635e;
-  --wood: #7d522c;
-  --wood-dark: #523519;
-  --kraft: #e3cf9b;
-  --slate: #bccad6;
-  --olive: #c2cfa8;
-  --paper-ink: #1c1e1a;
-  --lcd-bg: #1d251f;
-  --lcd-text: #9be59b;
+  --wall: #c49a56;
+  --hole: #8a672d;
+  --lamp-wash: rgba(255, 236, 186, 0.24);
+  --vignette: rgba(74, 48, 20, 0.16);
+  --card: #f5ede0;
+  --inset: #e6dcc8;
+  --line: #362c22;
+  --shadow: #3d2c1b;
+  --text: #211a14;
+  --muted: #594b3e;
+  --accent: #b24715;
+  --accent-ink: #fffaf0;
+  --accent-text: #9b3b0f;
+  --rope: #634628;
+  --rope-dark: #332211;
+  --nail: #c7bdb0;
+  --nail-dark: #615548;
+  --wood: #8c5c34;
+  --wood-dark: #57361d;
+  --kraft: #e8d5a2;
+  --slate: #c2cfd9;
+  --olive: #c6d3ac;
+  --paper-ink: #211a14;
+  --lcd-bg: #1e241b;
+  --lcd-text: #9ee898;
   --danger: #a3271d;
 }
 
@@ -65,9 +69,12 @@ html, body {
   margin: 0;
   min-height: 100%;
   background-color: var(--wall);
-  /* Pegboard holes: the board is the identity motif everything hangs from. */
-  background-image: radial-gradient(var(--hole) 1.6px, transparent 2px);
-  background-size: 18px 18px;
+  /* Single warm sconce light wash + subtle vignette over the pegboard holes. */
+  background-image:
+    radial-gradient(circle at 22% 18%, var(--lamp-wash) 0%, transparent 48%),
+    radial-gradient(ellipse at center, transparent 58%, var(--vignette) 100%),
+    radial-gradient(var(--hole) 1.6px, transparent 2px);
+  background-size: 100% 100%, 100% 100%, 18px 18px;
   color: var(--text);
   font-family: var(--font-ui);
   font-size: 14px;
@@ -115,7 +122,8 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .card {
   background: var(--card);
   border: 2px solid var(--line);
-  box-shadow: 3px 3px 0 var(--shadow);
+  border-radius: 4px;
+  box-shadow: inset 0 1px 0 rgba(255, 228, 190, 0.08), 3px 3px 0 var(--shadow);
   padding: 10px;
 }
 
@@ -229,19 +237,34 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
 }
 .hang-hook { padding-top: 22px; }
 
-/* Shelf */
+/* Shelf, sconce lamp, and trailing pothos vine */
+.shelf { position: relative; }
+.wall-lamp {
+  position: absolute;
+  top: -10px;
+  left: -14px;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 10px rgba(255, 195, 105, 0.25));
+}
+.shelf-vine {
+  position: absolute;
+  left: 6px;
+  bottom: -36px;
+  pointer-events: none;
+}
 .shelf-items {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  padding: 0 8px;
+  padding: 0 8px 0 18px;
 }
 .shelf-items svg { display: block; flex-shrink: 0; }
 .plank {
   height: 10px;
+  border-radius: 2px;
   background: linear-gradient(180deg, var(--wood) 0 60%, var(--wood-dark) 60% 100%);
   border: 2px solid var(--shadow);
-  box-shadow: 3px 3px 0 var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.18), 3px 3px 0 var(--shadow);
 }
 
 /* Clipboard */
@@ -326,8 +349,9 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .window-frame {
   background: var(--wood);
   border: 2px solid var(--shadow);
+  border-radius: 3px;
   padding: 7px;
-  box-shadow: 3px 3px 0 var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.16), 3px 3px 0 var(--shadow);
 }
 .window-glass {
   position: relative;
@@ -337,8 +361,21 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
   border: 2px solid var(--wood-dark);
   background: #0d1a24;
   line-height: 0;
+  overflow: hidden;
 }
 #weather-canvas { display: block; width: 100%; aspect-ratio: 10 / 7; }
+.curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16px;
+  background: repeating-linear-gradient(90deg, #5e3829 0 4px, #47281c 4px 8px);
+  border-bottom: 2px solid var(--shadow);
+  pointer-events: none;
+  opacity: 0.88;
+}
+.curtain-l { left: 0; border-right: 2px solid #2e1911; border-bottom-right-radius: 10px; }
+.curtain-r { right: 0; border-left: 2px solid #2e1911; border-bottom-left-radius: 10px; }
 .mullion { position: absolute; background: var(--wood); }
 .mullion-v {
   top: 0; bottom: 0; left: 50%;
@@ -353,12 +390,21 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
   border-bottom: 1px solid var(--wood-dark);
 }
 .window-sill {
-  height: 9px;
+  position: relative;
+  height: 10px;
   margin: 0 -8px;
+  border-radius: 2px;
   background: linear-gradient(180deg, var(--wood) 0 55%, var(--wood-dark) 55% 100%);
   border: 2px solid var(--shadow);
-  box-shadow: 3px 3px 0 var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.18), 3px 3px 0 var(--shadow);
 }
+.sill-candle, .sill-pot {
+  position: absolute;
+  bottom: 8px;
+  pointer-events: none;
+}
+.sill-candle { left: 14px; }
+.sill-pot { right: 14px; }
 .weather-plate {
   margin: 6px auto 0;
   width: fit-content;
@@ -548,12 +594,13 @@ h2, h3 { margin: 0; font-size: 15px; font-weight: 700; }
 .tank-stand {
   height: 24px;
   margin: 0 -6px;
+  border-radius: 2px;
   display: flex;
   align-items: center;
   justify-content: center;
   background: linear-gradient(180deg, var(--wood) 0 35%, var(--wood-dark) 35% 100%);
   border: 2px solid var(--shadow);
-  box-shadow: 3px 3px 0 var(--shadow);
+  box-shadow: inset 0 1px 0 rgba(255, 224, 180, 0.16), 3px 3px 0 var(--shadow);
 }
 .stand-plate {
   display: inline-flex;
