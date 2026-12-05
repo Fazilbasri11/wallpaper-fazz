@@ -1,7 +1,7 @@
 (() => {
   const STORAGE_KEY = 'fazz_deskboard_v2';
   const MAX_NOTES = 3;
-  const MAX_TOTAL_FISH = 10;
+  const MAX_TOTAL_FISH = 14;
   const NOTE_TONES = ['kraft', 'slate', 'olive'];
   const ROPE_SLOTS = { 1: [0.5], 2: [0.3, 0.7], 3: [0.18, 0.5, 0.82] };
 
@@ -17,12 +17,12 @@
   };
 
   const DEFAULT_ROSTER = {
-    koi: 1,
-    clown: 1,
-    neon: 2,
-    betta: 1,
+    neon: 6,
+    koi: 0,
+    clown: 0,
+    betta: 0,
     angel: 0,
-    cory: 1,
+    cory: 2,
   };
 
   const MODAL_IDS = ['modal-input', 'modal-gcal', 'modal-weather', 'modal-fish', 'modal-stickers'];
@@ -35,6 +35,8 @@
     const fallback = {
       theme: 'night',
       motionPaused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      tankLampOn: true,
+      aquascapeV3: true,
       motto: 'Pelan, tapi jalan terus.',
       todos: [],
       notes: [],
@@ -59,6 +61,10 @@
         stats: { ...fallback.stats, ...(parsed.stats || {}) },
       };
       merged.notes = (merged.notes || []).slice(0, MAX_NOTES);
+      if (!parsed.aquascapeV3) {
+        merged.fishRoster = { ...DEFAULT_ROSTER };
+        merged.aquascapeV3 = true;
+      }
       if (merged.statsDate !== fallback.statsDate) {
         merged.statsDate = fallback.statsDate;
         merged.stats = { ...fallback.stats };
@@ -710,15 +716,32 @@
 
   // Smooth Aquarium & Fish Picker
   const tankCanvas = $('aquarium-canvas');
+  const tankUnit = document.querySelector('.tank-unit');
+  const btnTankLamp = $('btn-tank-lamp');
   const aquarium = window.AquariumEngine.createAquarium({
     canvas: tankCanvas,
     roster: state.fishRoster,
     paused: state.motionPaused,
+    lampOn: state.tankLampOn,
     onFeed() {
       state.stats.feedsToday += 1;
       save();
       renderStats();
     },
+  });
+
+  function applyTankLamp() {
+    const on = Boolean(state.tankLampOn);
+    tankUnit.classList.toggle('lamp-off', !on);
+    btnTankLamp.setAttribute('aria-pressed', String(on));
+    btnTankLamp.setAttribute('aria-label', on ? 'Matikan lampu akuarium' : 'Nyalakan lampu akuarium');
+    aquarium.setLamp(on);
+  }
+
+  btnTankLamp.addEventListener('click', () => {
+    state.tankLampOn = !state.tankLampOn;
+    applyTankLamp();
+    save();
   });
 
   const relPos = (e) => {
@@ -787,11 +810,11 @@
       plus.type = 'button';
       plus.className = 'px-btn btn-icon';
       plus.textContent = '+';
-      plus.disabled = count >= 5 || total >= MAX_TOTAL_FISH;
+      plus.disabled = count >= 10 || total >= MAX_TOTAL_FISH;
       plus.setAttribute('aria-label', `Tambah ${spec.name}`);
       plus.addEventListener('click', () => {
         if (totalFishCount() >= MAX_TOTAL_FISH) return;
-        state.fishRoster[spec.id] = Math.min(5, count + 1);
+        state.fishRoster[spec.id] = Math.min(10, count + 1);
         aquarium.setRoster(state.fishRoster);
         save();
         renderFishModal();
@@ -873,6 +896,7 @@
   renderAgenda();
   renderTimer();
   stickerBoard.render();
+  applyTankLamp();
   applyMotionState();
   aquarium.start();
   weatherWin.start();
