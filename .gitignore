@@ -2,3 +2,7 @@
 Thumbs.db
 desktop.ini
 *.log
+exe/*.dll
+exe/*.exe
+exe/config.json
+exe/WebView2Data/

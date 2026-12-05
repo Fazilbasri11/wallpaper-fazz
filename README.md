@@ -4,7 +4,16 @@ Live wallpaper dan deskboard desktop bernuansa retro pixel yang ringan dengan ak
 
 ## Cara Menjalankan
 
-### Opsi 1: Dengan Server Lokal (disarankan untuk Sync Link iCal Google Calendar)
+### Opsi Paling Ringan: Pakai `FazzWallpaper.exe` (Tanpa Lively Wallpaper)
+1. Matikan Lively Wallpaper terlebih dahulu (jika sedang berjalan).
+2. Jalankan `exe\FazzWallpaper.exe`.
+3. Klik kanan ikon **Fazz Wallpaper** di **System Tray** (pojok kanan bawah dekat jam Windows) untuk:
+   - **Ganti URL / Tema...** (atau klik dua kali ikon tray): ganti ke URL tema lain kapan saja atau pilih file `.html` lokal; riwayat URL otomatis tersimpan di dropdown.
+   - **Reload Tema Sekarang**: muat ulang tanpa cache agar update dari GitHub Pages langsung tampil.
+   - **Mode Interaktif vs Mode Belakang Ikon**: default di *Mode Interaktif* agar ikan, to-do, kalender, dan stiker bisa langsung diklik dan diketik tanpa menutupi aplikasi lain.
+   - **Jalankan Otomatis Saat Windows Menyala**: aktifkan auto-start Windows dalam satu klik.
+
+### Opsi Alternatif: Dengan Server Lokal (untuk Sync Link iCal Google Calendar)
 1. Klik dua kali `start-wallpaper.bat` (atau jalankan `node server.mjs`).
 2. Buka `http://127.0.0.1:4173` di browser atau masukkan URL tersebut ke **Lively Wallpaper** (+ Add Wallpaper -> Enter URL).
 
