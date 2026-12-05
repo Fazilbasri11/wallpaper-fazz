@@ -116,6 +116,35 @@ namespace FazzWallpaperApp
 
         [DllImport("psapi.dll")]
         public static extern bool EmptyWorkingSet(IntPtr hwProc);
+
+        [ComImport]
+        [Guid("56FDF344-FD6D-11d0-958A-006097C9A090")]
+        [ClassInterface(ClassInterfaceType.None)]
+        public class TaskbarList { }
+
+        [ComImport]
+        [Guid("602D4995-B13A-429b-A66E-1935E44F4317")]
+        [InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+        public interface ITaskbarList2
+        {
+            void HrInit();
+            void AddTab(IntPtr hwnd);
+            void DeleteTab(IntPtr hwnd);
+            void ActivateTab(IntPtr hwnd);
+            void SetActiveAlt(IntPtr hwnd);
+            void MarkFullscreenWindow(IntPtr hwnd, [MarshalAs(UnmanagedType.Bool)] bool fFullscreen);
+        }
+
+        public static void UnmarkFullscreen(IntPtr hwnd)
+        {
+            try
+            {
+                ITaskbarList2 tbl = (ITaskbarList2)new TaskbarList();
+                tbl.HrInit();
+                tbl.MarkFullscreenWindow(hwnd, false);
+            }
+            catch { }
+        }
     }
 
     public class ThemeUrlDialog : Form
@@ -304,7 +333,7 @@ namespace FazzWallpaperApp
             StartPosition = FormStartPosition.Manual;
             ShowInTaskbar = false;
             BackColor = Color.FromArgb(29, 23, 20);
-            Bounds = Screen.PrimaryScreen.Bounds;
+            Bounds = GetInteractiveBounds();
 
             BuildTrayMenu();
 
@@ -319,6 +348,30 @@ namespace FazzWallpaperApp
 
             Load += OnFormLoad;
             FormClosing += OnFormClosing;
+            SystemEvents.DisplaySettingsChanged += OnDisplayChanged;
+            SystemEvents.UserPreferenceChanged += OnUserPreferenceChanged;
+        }
+
+        private void OnDisplayChanged(object sender, EventArgs e)
+        {
+            if (IsHandleCreated) BeginInvoke((MethodInvoker)ApplyDesktopPlacement);
+        }
+
+        private void OnUserPreferenceChanged(object sender, UserPreferenceChangedEventArgs e)
+        {
+            if (IsHandleCreated) BeginInvoke((MethodInvoker)ApplyDesktopPlacement);
+        }
+
+        private Rectangle GetInteractiveBounds()
+        {
+            Rectangle full = Screen.PrimaryScreen.Bounds;
+            Rectangle work = Screen.PrimaryScreen.WorkingArea;
+            // Never match exact full-screen monitor bounds so Windows Explorer never hides the taskbar
+            if (work.Width == full.Width && work.Height == full.Height)
+            {
+                return new Rectangle(work.Left, work.Top, work.Width, work.Height - 1);
+            }
+            return work;
         }
 
         // Hide from Alt+Tab and Taskbar
@@ -333,7 +386,7 @@ namespace FazzWallpaperApp
             }
         }
 
-        // Keep window pinned at bottom of Z-order in Interactive mode even when clicked/typed into
+        // Keep window pinned at bottom of Z-order in Interactive mode and prevent fullscreen taskbar hiding
         protected override void WndProc(ref Message m)
         {
             if (m.Msg == NativeMethods.WM_WINDOWPOSCHANGING && (config == null || !config.BehindIcons))
@@ -341,6 +394,10 @@ namespace FazzWallpaperApp
                 NativeMethods.WINDOWPOS wp = (NativeMethods.WINDOWPOS)Marshal.PtrToStructure(m.LParam, typeof(NativeMethods.WINDOWPOS));
                 wp.hwndInsertAfter = NativeMethods.HWND_BOTTOM;
                 Marshal.StructureToPtr(wp, m.LParam, false);
+            }
+            else if (m.Msg == 0x0006 && m.WParam != IntPtr.Zero && (config == null || !config.BehindIcons))
+            {
+                NativeMethods.UnmarkFullscreen(Handle);
             }
             else if (m.Msg == NativeMethods.WM_DISPLAYCHANGE)
             {
@@ -578,15 +635,17 @@ namespace FazzWallpaperApp
             Rectangle screen = Screen.PrimaryScreen.Bounds;
             if (!config.BehindIcons)
             {
+                Rectangle area = GetInteractiveBounds();
                 NativeMethods.SetParent(Handle, IntPtr.Zero);
-                Bounds = screen;
+                Bounds = area;
+                NativeMethods.UnmarkFullscreen(Handle);
                 NativeMethods.SetWindowPos(
                     Handle,
                     NativeMethods.HWND_BOTTOM,
-                    screen.Left,
-                    screen.Top,
-                    screen.Width,
-                    screen.Height,
+                    area.Left,
+                    area.Top,
+                    area.Width,
+                    area.Height,
                     NativeMethods.SWP_NOACTIVATE | NativeMethods.SWP_SHOWWINDOW
                 );
                 RefreshDesktopWallpaper();
@@ -765,6 +824,8 @@ namespace FazzWallpaperApp
 
         private void OnFormClosing(object sender, FormClosingEventArgs e)
         {
+            SystemEvents.DisplaySettingsChanged -= OnDisplayChanged;
+            SystemEvents.UserPreferenceChanged -= OnUserPreferenceChanged;
             monitorTimer.Stop();
             if (config.BehindIcons)
             {
