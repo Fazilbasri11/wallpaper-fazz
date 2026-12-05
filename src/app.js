@@ -41,7 +41,7 @@
       localEvents: [],
       googleEvents: [],
       gcal: { mode: 'none', icalUrl: '', calendarId: '', apiKey: '', lastSync: '' },
-      weatherLoc: null,
+      weatherLoc: { city: 'Meureudu, Pidie Jaya', lat: 5.2552, lon: 96.2549 },
       fishRoster: { ...DEFAULT_ROSTER },
       stickers: null,
       statsDate: todayKey(),
