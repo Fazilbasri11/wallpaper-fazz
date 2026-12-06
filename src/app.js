@@ -47,6 +47,7 @@
       googleEvents: [],
       gcal: { mode: 'none', icalUrl: '', calendarId: '', apiKey: '', lastSync: '' },
       weatherLoc: { city: 'Meureudu, Pidie Jaya', lat: 5.2552, lon: 96.2549 },
+      weatherCache: null,
       fishRoster: { ...DEFAULT_ROSTER },
       stickers: null,
       statsDate: todayKey(),
@@ -437,12 +438,22 @@
       return;
     }
     const { city, lat, lon } = state.weatherLoc;
-    weatherWin.showLoading(city);
+    if (state.weatherCache && state.weatherCache.forecast) {
+      weatherWin.applyForecast(state.weatherCache.forecast, state.weatherCache.city || city);
+    } else {
+      weatherWin.showLoading(city);
+    }
     try {
       const forecast = await window.WeatherWindow.fetchTwoHourForecast(lat, lon);
+      state.weatherCache = { city, forecast };
+      save();
       weatherWin.applyForecast(forecast, city);
     } catch {
-      weatherWin.showError('gagal memuat cuaca - klik jendela');
+      if (state.weatherCache && state.weatherCache.forecast) {
+        weatherWin.applyForecast(state.weatherCache.forecast, state.weatherCache.city || city);
+      } else {
+        weatherWin.showError('gagal memuat cuaca - klik jendela');
+      }
     }
   }
 
@@ -464,6 +475,7 @@
       const loc = await window.WeatherWindow.geocodeCity(q);
       const forecast = await window.WeatherWindow.fetchTwoHourForecast(loc.lat, loc.lon);
       state.weatherLoc = loc;
+      state.weatherCache = { city: loc.city, forecast };
       save();
       weatherWin.applyForecast(forecast, loc.city);
       setWeatherFeedback(`Tersimpan: ${loc.city} (${forecast.label}, ${forecast.temp}°C).`);
@@ -1004,6 +1016,10 @@
   refreshWeather();
 
   setInterval(refreshWeather, 30 * 60 * 1000);
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || isLocalServer())) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
 
   const REFRESH_MS = 15 * 60 * 1000;
   if (state.gcal.mode === 'ical' && state.gcal.icalUrl && isLocalServer()) {

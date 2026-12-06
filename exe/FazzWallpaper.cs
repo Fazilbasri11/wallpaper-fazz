@@ -315,6 +315,7 @@ namespace FazzWallpaperApp
         private System.Windows.Forms.Timer monitorTimer;
         private bool webReady;
         private bool lastEffectivePause;
+        private bool usingOfflineFallback;
         private int idleTicks;
 
         public WallpaperHostForm()
@@ -590,18 +591,27 @@ namespace FazzWallpaperApp
                 {
                     if (!navArgs.IsSuccess && config.CurrentUrl.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                     {
-                        // Retry automatically after 8s if Wi-Fi was not ready at Windows boot
-                        System.Threading.Tasks.Task.Delay(8000).ContinueWith(delegate
+                        // If no SW/HTTP cache existed yet offline, show local index.html immediately and retry online URL later
+                        if (!usingOfflineFallback && !string.IsNullOrEmpty(localIndexUri))
+                        {
+                            usingOfflineFallback = true;
+                            webView.CoreWebView2.Navigate(localIndexUri);
+                        }
+                        System.Threading.Tasks.Task.Delay(15000).ContinueWith(delegate
                         {
                             try
                             {
-                                BeginInvoke((MethodInvoker)delegate
+                                if (System.Net.NetworkInformation.NetworkInterface.GetIsNetworkAvailable())
                                 {
-                                    if (webView != null && webView.CoreWebView2 != null)
+                                    BeginInvoke((MethodInvoker)delegate
                                     {
-                                        webView.CoreWebView2.Navigate(config.CurrentUrl);
-                                    }
-                                });
+                                        if (webView != null && webView.CoreWebView2 != null)
+                                        {
+                                            usingOfflineFallback = false;
+                                            webView.CoreWebView2.Navigate(config.CurrentUrl);
+                                        }
+                                    });
+                                }
                             }
                             catch { }
                         });

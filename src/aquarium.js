@@ -460,42 +460,43 @@
       [...left, ...right].forEach(([x, y], idx) => (idx === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
       ctx.closePath();
       ctx.fill();
+
+      const [sx, sy] = pts[0];
+      const [ex, ey] = pts[pts.length - 1];
+      ctx.beginPath();
+      ctx.arc(sx, sy, wStart * 0.5, 0, Math.PI * 2);
+      ctx.arc(ex, ey, wEnd * 0.5, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    // Rear reaching Spiderwood branches (left & center-top)
-    drawBranch([[88, 162], [72, 128], [64, 94], [69, 66], [74, 52]], 9, 1.4);
-    drawBranch([[66, 102], [54, 84], [48, 68]], 3.8, 1.0);
-    drawBranch([[108, 146], [128, 106], [156, 72], [186, 46], [205, 32]], 10, 1.3);
+    // Main continuous gnarled trunk rising from left mound and curving smoothly across to the right
+    const mainSpine = [
+      [42, 198], [76, 170], [116, 144], [156, 124], [182, 124],
+      [208, 148], [242, 170], [282, 172], [318, 152], [346, 122], [368, 88],
+    ];
+    drawBranch(mainSpine, 24, 2.2, woodDark);
+
+    // Connected upper & secondary Spiderwood branches anchored inside the main spine
+    drawBranch([[86, 164], [70, 130], [64, 94], [69, 66], [74, 52]], 9.5, 1.4);
+    drawBranch([[67, 102], [54, 84], [48, 68]], 3.8, 1.0);
+    drawBranch([[114, 144], [134, 104], [158, 70], [186, 46], [205, 32]], 10.5, 1.3);
     drawBranch([[154, 74], [146, 56], [150, 42]], 3.6, 0.9);
-    drawBranch([[126, 114], [152, 100], [166, 84]], 4.5, 1.1);
-    drawBranch([[178, 134], [204, 104], [228, 80], [256, 62], [274, 48]], 9.5, 1.3);
-    drawBranch([[224, 84], [244, 82], [258, 76]], 4.0, 1.0);
-    drawBranch([[206, 102], [214, 78], [226, 60]], 3.5, 0.9);
+    drawBranch([[130, 114], [154, 98], [168, 84]], 4.5, 1.1);
+    drawBranch([[176, 124], [202, 98], [228, 78], [256, 62], [274, 48]], 10, 1.3);
+    drawBranch([[224, 82], [244, 80], [258, 74]], 4.0, 1.0);
+    drawBranch([[204, 98], [214, 76], [226, 58]], 3.5, 0.9);
+    drawBranch([[330, 138], [350, 130], [366, 118]], 4.5, 1.1);
+    drawBranch([[246, 170], [286, 190], [336, 196], [386, 204], [418, 208]], 9.5, 2.4);
 
-    // Main gnarled trunk mound (left-center) & sweeping lower-right arm (matching photo)
-    drawBranch(
-      [[42, 198], [84, 164], [134, 132], [184, 112], [208, 116]],
-      24,
-      14,
-      woodMid
-    );
-    drawBranch(
-      [[156, 144], [198, 168], [248, 180], [296, 170], [334, 142], [358, 108], [370, 88]],
-      20,
-      2.2,
-      woodDark
-    );
-    drawBranch([[334, 142], [352, 134], [366, 122]], 4.5, 1.1);
-    drawBranch([[246, 198], [288, 192], [336, 196], [386, 204], [418, 208]], 8, 2.5);
-
-    // Textured driftwood bark grain highlights on central log
+    // Bark grain highlights strictly following the continuous trunk spine (no floating wires)
     ctx.strokeStyle = woodHi;
+    ctx.lineCap = 'round';
     ctx.lineWidth = 1.6;
     const barkCurves = [
-      [[88, 168], [138, 136], [192, 116]],
-      [[102, 174], [148, 144], [198, 124]],
-      [[120, 178], [162, 152], [202, 132]],
-      [[208, 168], [256, 176], [308, 158], [346, 124]],
+      [[64, 178], [116, 142], [164, 123]],
+      [[82, 168], [134, 136], [174, 126]],
+      [[192, 134], [238, 169], [286, 170]],
+      [[252, 170], [306, 158], [344, 124]],
     ];
     for (const [[x1, y1], [cx, cy], [x2, y2]] of barkCurves) {
       ctx.beginPath();
@@ -660,12 +661,23 @@
   function makeFishInstance(speciesId, index = 0) {
     const spec = SPECIES_MAP[speciesId] || SPECIES[0];
     const [minY, maxY] = spec.zone;
+    const baseCommon = {
+      speciesId: spec.id,
+      spec,
+      depth: index % 3,
+      depthTimer: 160 + Math.floor(Math.random() * 240),
+      burstTimer: 0,
+      burstCooldown: 60 + Math.floor(Math.random() * 190),
+      burstMult: 1,
+      strayTimer: 0,
+      strayX: 200,
+      strayY: 100,
+    };
     if (SCHOOLING_IDS.has(speciesId)) {
       const seedX = 195 + ((spec.schoolOffset || 0) * 18) % 90;
       const seedY = (minY + maxY) * 0.5;
       return {
-        speciesId: spec.id,
-        spec,
+        ...baseCommon,
         x: seedX + ((index % 5) - 2) * 14 + (Math.random() - 0.5) * 8,
         y: seedY + ((index % 3) - 1) * 10 + (Math.random() - 0.5) * 6,
         vx: spec.speed,
@@ -677,8 +689,7 @@
     }
     const dir = Math.random() > 0.5 ? 1 : -1;
     return {
-      speciesId: spec.id,
-      spec,
+      ...baseCommon,
       x: 64 + Math.random() * (WIDTH - 140),
       y: minY + Math.random() * (maxY - minY),
       vx: dir * spec.speed * (0.8 + Math.random() * 0.35),
@@ -771,6 +782,8 @@
       render();
     }
 
+    const schoolStrayCooldown = {};
+
     function step() {
       tick += 1;
 
@@ -779,6 +792,26 @@
         if (SCHOOLING_IDS.has(f.speciesId)) {
           if (!schoolGroups[f.speciesId]) schoolGroups[f.speciesId] = [];
           schoolGroups[f.speciesId].push(f);
+        }
+      }
+
+      // Rarely let 1 fish wander away from its school for a few seconds
+      for (const [spId, mates] of Object.entries(schoolGroups)) {
+        if (mates.length < 3) continue;
+        if (mates.some((m) => m.strayTimer > 0)) continue;
+        if (schoolStrayCooldown[spId] === undefined) {
+          schoolStrayCooldown[spId] = 420 + Math.floor(Math.random() * 480);
+        } else {
+          schoolStrayCooldown[spId] -= 1;
+        }
+        if (schoolStrayCooldown[spId] <= 0 && pellets.length === 0) {
+          const loner = mates[Math.floor(Math.random() * mates.length)];
+          const [minY, maxY] = loner.spec.zone;
+          loner.strayTimer = 170 + Math.floor(Math.random() * 110);
+          loner.strayX = loner.x < WIDTH * 0.5 ? 270 + Math.random() * 120 : 50 + Math.random() * 120;
+          loner.strayY = minY + Math.random() * (maxY - minY);
+          loner.depth = Math.random() < 0.7 ? 0 : 1;
+          schoolStrayCooldown[spId] = 750 + Math.floor(Math.random() * 700);
         }
       }
 
@@ -794,24 +827,64 @@
           }
         }
 
-        let speedMult = 1;
+        // Random burst / dart timer for livelier natural motion
+        if (f.burstTimer > 0) {
+          f.burstTimer -= 1;
+        } else {
+          f.burstCooldown -= 1;
+          if (f.burstCooldown <= 0) {
+            f.burstTimer = 14 + Math.floor(Math.random() * 22);
+            f.burstMult = 1.75 + Math.random() * 0.7;
+            f.burstCooldown = 85 + Math.floor(Math.random() * 230);
+            if (!SCHOOLING_IDS.has(f.speciesId) && Math.random() < 0.35) {
+              f.dir *= -1;
+            }
+          }
+        }
+
+        // Occasional depth weave behind/in-front of plants & driftwood branches
+        f.depthTimer -= 1;
+        if (f.depthTimer <= 0 && f.strayTimer <= 0) {
+          f.depth = Math.floor(Math.random() * 3);
+          f.depthTimer = 170 + Math.floor(Math.random() * 260);
+        }
+
+        const burstScale = f.burstTimer > 0 ? f.burstMult : 1;
+        const cruiseWave = 0.78 + Math.sin(tick * 0.025 + f.phase) * 0.25;
+        let speedMult = burstScale;
+
         if (target) {
+          f.strayTimer = 0;
           const dx = target.x - f.x;
           const dy = target.y - f.y;
           const dist = Math.hypot(dx, dy) || 1;
-          const chase = spec.speed * 2.15;
-          f.vx += ((dx / dist) * chase - f.vx) * 0.15;
-          f.vy += ((dy / dist) * chase - f.vy) * 0.15;
+          const chase = spec.speed * 2.25;
+          f.vx += ((dx / dist) * chase - f.vx) * 0.16;
+          f.vy += ((dy / dist) * chase - f.vy) * 0.16;
           if (Math.abs(dx) > 2) f.dir = dx >= 0 ? 1 : -1;
-          speedMult = 2.1;
+          speedMult = 2.2;
 
           if (dist < 11) {
             const idx = pellets.indexOf(target);
             if (idx !== -1) pellets.splice(idx, 1);
             if (onFeed) onFeed();
           }
+        } else if (f.strayTimer > 0) {
+          f.strayTimer -= 1;
+          const dx = f.strayX - f.x;
+          const dy = f.strayY - f.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const loneSpeed = spec.speed * 1.15 * burstScale;
+          f.vx += ((dx / dist) * loneSpeed - f.vx) * 0.07;
+          f.vy += ((dy / dist) * loneSpeed * 0.65 - f.vy) * 0.07;
+          if (Math.abs(f.vx) > 0.12) f.dir = f.vx >= 0 ? 1 : -1;
+          if (dist < 18) {
+            const [minY, maxY] = spec.zone;
+            f.strayX = 60 + Math.random() * (WIDTH - 130);
+            f.strayY = minY + Math.random() * (maxY - minY);
+          }
         } else if (SCHOOLING_IDS.has(f.speciesId)) {
-          const mates = schoolGroups[f.speciesId] || [f];
+          const mates = (schoolGroups[f.speciesId] || [f]).filter((m) => m.strayTimer <= 0);
           const off = spec.schoolOffset || 0;
           const [minY, maxY] = spec.zone;
           const midY = (minY + maxY) * 0.5;
@@ -835,8 +908,10 @@
               }
             }
           }
-          avgVx /= mates.length;
-          avgVy /= mates.length;
+          if (mates.length > 0) {
+            avgVx /= mates.length;
+            avgVy /= mates.length;
+          }
 
           let goalX = leaderX;
           let goalY = leaderY;
@@ -845,12 +920,13 @@
             goalY = leaderY * 0.6 + pointerY * 0.4;
           }
 
-          const toGoalX = (goalX - f.x) * 0.015;
+          const maxSp = spec.speed * 1.25 * burstScale * cruiseWave;
+          const toGoalX = (goalX - f.x) * 0.016 * burstScale;
           const toGoalY = (goalY - f.y) * 0.02;
-          const desiredVx = Math.max(-spec.speed * 1.25, Math.min(spec.speed * 1.25, toGoalX + avgVx * 0.55 + sepX));
-          const desiredVy = Math.max(-0.65, Math.min(0.65, toGoalY + avgVy * 0.35 + sepY + Math.sin(tick * 0.05 + f.phase) * 0.14));
+          const desiredVx = Math.max(-maxSp, Math.min(maxSp, toGoalX + avgVx * 0.55 + sepX));
+          const desiredVy = Math.max(-0.75 * burstScale, Math.min(0.75 * burstScale, toGoalY + avgVy * 0.35 + sepY + Math.sin(tick * 0.05 + f.phase) * 0.14));
 
-          f.vx += (desiredVx - f.vx) * 0.08;
+          f.vx += (desiredVx - f.vx) * (f.burstTimer > 0 ? 0.14 : 0.08);
           f.vy += (desiredVy - f.vy) * 0.09;
           if (Math.abs(f.vx) > 0.1) f.dir = f.vx >= 0 ? 1 : -1;
         } else {
@@ -860,8 +936,9 @@
           } else if (Math.random() < 0.004) {
             f.dir *= -1;
           }
-          f.vx += (f.dir * spec.speed - f.vx) * 0.05;
-          f.vy += (Math.sin(tick * 0.04 + f.phase) * 0.22 - f.vy) * 0.08;
+          const targetVx = f.dir * spec.speed * cruiseWave * burstScale;
+          f.vx += (targetVx - f.vx) * (f.burstTimer > 0 ? 0.14 : 0.05);
+          f.vy += (Math.sin(tick * 0.04 + f.phase) * 0.25 * burstScale - f.vy) * 0.08;
         }
 
         f.phase += f.wagSpeed * speedMult;
@@ -1062,6 +1139,29 @@
       ctx.restore();
     }
 
+    function renderFishLayer(targetDepth) {
+      for (const f of fishes) {
+        if ((f.depth ?? 2) !== targetDepth) continue;
+        if (targetDepth === 2 && isLampOn && f.y > 158) {
+          const prox = Math.max(0, 1 - (SAND_Y - f.y) / 56);
+          ctx.fillStyle = `rgba(38, 28, 16, ${(prox * 0.22).toFixed(2)})`;
+          ctx.beginPath();
+          ctx.ellipse(f.x, SAND_Y + 2, f.spec.len * 0.36, 2.2, 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.save();
+        ctx.translate(f.x, f.y);
+        const depthScale = targetDepth === 0 ? 0.90 : (targetDepth === 1 ? 0.95 : 1);
+        ctx.scale(depthScale, depthScale);
+        const pitch = Math.max(-0.32, Math.min(0.32, f.vy * 0.18));
+        if (f.dir < 0) ctx.scale(-1, 1);
+        ctx.rotate(pitch);
+        const speedAmp = Math.min(2.1, Math.hypot(f.vx, f.vy) / f.spec.speed);
+        drawSingleFish(ctx, f.spec, f.phase, isPaused ? 0.25 : speedAmp, isLampOn);
+        ctx.restore();
+      }
+    }
+
     function render() {
       ctx.save();
       ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0);
@@ -1089,13 +1189,19 @@
         }
       }
 
-      // 3. Swaying background Java Fern, Vallisneria & midground Hairgrass (tucked behind stones & wood)
+      // 3. Deep background fish swimming behind all plants and driftwood
+      renderFishLayer(0);
+
+      // 4. Swaying background Java Fern, Vallisneria & midground Hairgrass
       for (let i = 0; i < backFerns.length; i += 1) {
         drawSwayingFern(backFerns[i], i);
       }
       drawMidgroundCarpet();
 
-      // 4. Foreground Dragon Stones, branching Driftwood, Java Moss, Anubias & Sand/Gravel bed
+      // 5. Mid-depth fish weaving in front of rear plants, behind driftwood & Anubias
+      renderFishLayer(1);
+
+      // 6. Foreground Dragon Stones, unified Driftwood, Java Moss, Anubias & Sand/Gravel bed
       ctx.drawImage(scene.front, 0, 0, WIDTH, HEIGHT);
 
       // Detailed Red Cherry Shrimp grazing on moss & sand transition
@@ -1158,24 +1264,8 @@
         ctx.fill();
       }
 
-      // Subtle bottom shadow for low-swimming fish + Fish rendering
-      for (const f of fishes) {
-        if (isLampOn && f.y > 158) {
-          const prox = Math.max(0, 1 - (SAND_Y - f.y) / 56);
-          ctx.fillStyle = `rgba(38, 28, 16, ${(prox * 0.22).toFixed(2)})`;
-          ctx.beginPath();
-          ctx.ellipse(f.x, SAND_Y + 2, f.spec.len * 0.36, 2.2, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.save();
-        ctx.translate(f.x, f.y);
-        const pitch = Math.max(-0.32, Math.min(0.32, f.vy * 0.18));
-        if (f.dir < 0) ctx.scale(-1, 1);
-        ctx.rotate(pitch);
-        const speedAmp = Math.min(1.8, Math.hypot(f.vx, f.vy) / f.spec.speed);
-        drawSingleFish(ctx, f.spec, f.phase, isPaused ? 0.25 : speedAmp, isLampOn);
-        ctx.restore();
-      }
+      // 7. Foreground fish swimming in front of driftwood and plants
+      renderFishLayer(2);
 
       // Fine CO2 & outflow micro-bubbles
       ctx.fillStyle = isLampOn ? 'rgba(255, 255, 255, 0.78)' : 'rgba(175, 222, 235, 0.42)';
